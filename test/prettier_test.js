@@ -27,6 +27,35 @@ exports.prettier = {
   setUp: function (done) {
     done();
   },
+  cursor_options: function (test) {
+    let task;
+    require('../tasks/prettier')({
+      registerMultiTask(name, description, handler) {
+        task = handler;
+      }
+    });
+
+    // Check the task options directly instead of timing a large HTML diff.
+    function cursorOffset(api, overrides) {
+      let options;
+      const context = {
+        files: [],
+        options(defaults) {
+          options = { ...defaults, ...overrides };
+          return options;
+        }
+      };
+      task.call(context, api);
+      return options.cursorOffset;
+    }
+
+    test.strictEqual(cursorOffset(), -1);
+    test.strictEqual(cursorOffset('format'), -1);
+    test.strictEqual(cursorOffset('check'), -1);
+    test.strictEqual(cursorOffset('formatWithCursor'), 1);
+    test.strictEqual(cursorOffset('formatWithCursor', { cursorOffset: 0 }), 0);
+    test.done();
+  },
   override_with_prettierrc: function (test) {
     test.expect(1);
 
