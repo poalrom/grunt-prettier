@@ -123,7 +123,8 @@ function prettierTask(grunt) {
       jsxBracketSameLine: false,
       semi: true,
       progress: false,
-      cursorOffset: 1 // only for formatWithCursor
+      // A non-negative offset makes Prettier diff the text to track the cursor.
+      cursorOffset: api === 'formatWithCursor' ? 1 : -1
     });
 
     const progress = options.progress;
